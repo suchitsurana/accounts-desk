@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Accounts desk</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Accounts"><meta name="theme-color" content="#b8f5d0" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#123022" media="(prefers-color-scheme:dark)">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0c0b);--ink:light-dark(#0b0c0b,#eafff2);--field:light-dark(#b8f5d0,#123022);--soft:light-dark(#f1f2f1,#1b1e1c);--line:light-dark(#d5d8d6,#353b37);--dim:light-dark(#535a56,#a3b3a9);--on:light-dark(#b8f5d0,#b8f5d0);--onink:#0b0c0b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.1;margin:0}
+h2{font-size:26px}h3{font-size:20px}p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:1.5px solid var(--ink);background:transparent;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+.t:disabled{opacity:1}
+button.main{background:var(--ink);color:var(--bg)}button.plain{border-color:transparent;text-decoration:underline;text-underline-offset:3px;padding-inline:6px}
+input,select,textarea{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 10px}
+:focus-visible{outline:3px solid light-dark(#0b7a45,#b8f5d0);outline-offset:2px}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+.dim{color:var(--dim);font-size:14px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{background:var(--field);padding-block:18px 0}
+.top .w>.row{justify-content:space-between}
+.top h1{font-size:clamp(28px,5vw,40px)}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:16px}
+.nums button{border:0;border-radius:0;text-align:left;padding:4px 0;font-weight:500;font-size:14px;line-height:1.25}
+.nums b{display:block;font:700 clamp(36px,8vw,64px)/1 "Space Grotesk",Inter,sans-serif}
+nav{position:sticky;top:0;z-index:5;background:var(--field);border-bottom:2px solid var(--ink)}
+nav .w{display:flex;gap:2px;min-height:12px}
+nav button{border:0;border-radius:8px 8px 0 0;flex:0 1 130px;padding:8px 6px}
+nav button[aria-current=page]{background:var(--ink);color:var(--bg)}
+</style>
+<div id="inst" hidden style="background:var(--ink);color:var(--bg)"><div class="w row" style="padding-block:6px"><span style="flex:1">Keep this app on your phone</span><button id="instb" style="border-color:currentColor">Install</button><button id="instx" class="plain">Not now</button></div></div>
+<header class="top"><div class="w">
+<div class="row"><h1>Accounts desk</h1><span class="row"><span id="mename"></span><button id="out" class="plain" hidden>Sign out</button></span></div>
+<div class="nums" id="nums"></div></div></header>
+<nav id="nav" hidden><div class="w" id="tabs">
+<button data-tab="today">Today</button><button data-tab="works">Works</button><button data-tab="returns">Returns</button><button data-tab="setup">Set up</button></div></nav>
+<style>
+main{padding-block:20px 110px;min-height:60vh}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}.bar h2{margin-right:auto}
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:28px 24px}
+.per{border-top:3px solid var(--ink);padding-top:12px}
+.per h4,.grp{font-size:15px;font-weight:600;margin:18px 0 4px}
+.week{display:flex;gap:4px;align-items:end;height:44px;margin-top:10px}
+.week span{flex:1;background:var(--soft);height:100%;display:flex;align-items:end;border-radius:3px;overflow:hidden}
+.week i{display:block;width:100%;background:var(--on);border-top:2px solid var(--ink)}
+.wl{display:flex;gap:4px;font-size:13px;color:var(--dim)}.wl span{flex:1;text-align:center}
+.it{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;border-bottom:1px solid var(--line);gap:4px}
+.it>.t{border:0;border-radius:4px;text-align:left;padding:9px 2px;font-weight:500;line-height:1.35}
+.it small{display:block;color:var(--dim);font-size:13.5px;font-weight:400}
+.tick{width:44px;padding:0;border:0;display:grid;place-items:center}
+.tick::before{content:"";width:24px;height:24px;border:2px solid var(--ink);border-radius:6px}
+.tick[aria-checked=true]::before{content:"✓";background:var(--on);color:var(--onink);font:700 17px/21px Inter,sans-serif;text-align:center}
+.done .t{color:var(--dim)}
+.tag{font-size:13px;font-weight:600;padding:3px 8px;border-radius:20px;border:1.5px solid var(--line);white-space:nowrap}
+.tag.late{background:var(--ink);color:var(--bg);border-color:var(--ink)}.tag.now,.tag.ok{background:var(--on);color:var(--onink);border-color:var(--on)}
+.ent{padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:start}.ent span{flex:1;overflow-wrap:anywhere}.ent button{min-height:32px;padding:0 6px;font-size:13px}
+.add{display:flex;gap:6px;margin-top:8px}
+.filt{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:8px;margin-bottom:12px}
+@media(max-width:640px){.filt{grid-template-columns:1fr 1fr}.filt :first-child{grid-column:1/-1}}
+.prog{height:16px;background:var(--soft);border-radius:4px;overflow:hidden;margin:6px 0 18px}.prog i{display:block;height:100%;background:var(--on);border-right:3px solid var(--ink)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:32px}
+.msg{padding:28px 0;max-width:60ch}
+#give{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:6;box-shadow:0 0 0 4px var(--bg)}
+#toast{position:fixed;left:16px;right:16px;bottom:78px;z-index:9;margin:auto;max-width:460px;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 14px;display:flex;align-items:center;gap:6px}
+#toast span{flex:1}#toast button{color:inherit}
+dialog{width:min(560px,100%);max-width:100%;max-height:92dvh;border:0;border-radius:14px;padding:20px;background:var(--bg);color:var(--ink);overflow:auto}
+dialog::backdrop{background:#000a}
+dialog label{display:block;font-weight:600;font-size:14px;margin-top:12px}dialog label>*{font-weight:400;font-size:16px;margin-top:4px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+dialog .row{margin-top:18px}dialog label.row{flex-wrap:nowrap;align-items:flex-start}dialog label.row input{flex:none}
+</style>
+<main class="w" id="main"><p class="msg">Opening your accounts desk…</p></main>
+<button class="main" id="give" hidden>Give work</button>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg" aria-label="Details"></dialog>
+<script>window.API="https://script.google.com/macros/s/AKfycbwUyM6x2DtAk-2a-m4nhERCveKKL0DQMm-AZfMXkKR8OWrB6Ru1mJOvSECiaHv2ti7BVw/exec";</script>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),D=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const today=()=>iso(new Date()),plus=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)},days=(a,b)=>Math.round((D(b)-D(a))/864e5);
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const nice=s=>{const d=D(s);return WD[d.getDay()]+' '+d.getDate()+' '+MN[d.getMonth()]+(d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():'')};
+const mName=m=>MN[+m.slice(5)-1]+' '+m.slice(0,4),addM=(m,n)=>{const d=new Date(+m.slice(0,4),+m.slice(5)-1+n,1);return iso(d).slice(0,7)};
+const clk=t=>new Date(t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const AREAS=['GST','Income tax','TDS','Salary, PF and ESI','Bank','Brands and parties','Books and Tally','MIS','Notices','Insurance and other'];
+const ST={todo:'Not started',doing:'In progress',waiting:'Waiting for papers',done:'Done',na:'Not needed this time'};
+const FQ={daily:'Every day',weekly:'Every week',monthly:'Every month',quarterly:'Four times a year',yearly:'Every year'};
+const opts=(o,v)=>Object.entries(o).map(([k,t])=>`<option value="${esc(k)}"${k===String(v??'')?' selected':''}>${esc(t)}</option>`).join('');
+let OWN='Manager',moved=new Set(),db=null,isOwner=false,ready={},err='',late=false,me='',S={tab:'today',date:today(),month:today().slice(0,7),q:'',who:'',area:'',state:'open'};
+const C={staff:{},rules:{},tasks:{},days:{},checks:{}};
+let draft=null,openDay=today();
+
+const staff=()=>Object.values(C.staff).filter(s=>s.active!==false).sort((a,b)=>(a.order||9)-(b.order||9));
+const nm=id=>id==='owner'?OWN:C.staff[id]?.name||'Nobody yet';
+const people=()=>({...Object.fromEntries(staff().map(s=>[s.id,s.name])),owner:OWN});
+const canFor=id=>isOwner||me===id||C.staff[me]?.head;
+
+/* repeating works are worked out from their rule; a document is saved only once someone touches one */
+function dueIn(r,m){const mm=m.slice(5),last=new Date(+m.slice(0,4),+mm,0).getDate();let d=null;
+ if(r.freq==='monthly')d=r.ovr?.[mm]??r.day;else{const x=(r.dates||[]).find(x=>x.slice(0,2)===mm);if(x)d=+x.slice(3)}
+ return d?m+'-'+p2(Math.min(d,last)):null}
+function occ(r,a,b){const out=[];if(r.active===false||r.freq==='daily')return out;if(r.from&&r.from>a)a=r.from;
+ if(r.freq==='weekly'){let d=a;while(D(d).getDay()!==+r.day)d=plus(d,1);for(;d<=b;d=plus(d,7))out.push(mk(r,d,d));return out}
+ for(let m=a.slice(0,7);m<=b.slice(0,7);m=addM(m,1)){const d=dueIn(r,m);if(d&&d>=a&&d<=b)out.push(mk(r,m,d))}return out}
+const mk=(r,k,due)=>({id:r.id+'_'+k,rule:r.id,title:r.title+(r.freq==='monthly'?' for '+mName(r.prev?addM(k,-1):k):''),area:r.area,who:r.who,due,status:'todo',legal:!!r.legal,help:r.help||'',virtual:true});
+function all(a,b){const t=today(),m={};for(const x of Object.values(C.tasks))m[x.id]=x;
+ for(const r of Object.values(C.rules)){const far=b||plus(t,r.freq==='weekly'?7:r.freq==='monthly'?35:60);for(const o of occ(r,a||r.from||t,far))if(!m[o.id]&&!moved.has(o.id))m[o.id]=o}
+ return Object.values(m)}
+const closed=x=>x.status==='done'||x.status==='na',by=(a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||(b.high?1:0)-(a.high?1:0);
+const checked=x=>C.checks[x.id]?.doneAt===x.doneAt;
+const toCheck=()=>Object.values(C.tasks).filter(x=>x.status==='done'&&!checked(x));
+const mine=l=>me&&me!=='owner'&&!isOwner&&!C.staff[me]?.head?l.filter(x=>x.who===me):l;
+
+const chain={};
+function put(col,id,patch){const cur=C[col][id];const data=cur?patch:{...patch};
+ C[col][id]={...cur,...deep(cur,patch),id};draw();
+ const path=col+'/'+id,run=async()=>{const ref=db.doc(path);try{await ref.update(data);return true}catch(e){toast(e.code==='long'?'That is too long to save.':e.code==='denied'?'You do not have permission to change this.':'Not saved. Check your internet and try again.');refresh(col,id);return false}};
+ return chain[path]=(chain[path]||Promise.resolve()).then(run)}
+const deep=(a,b)=>{const o={...a};for(const k in b)o[k]=b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])?deep(a?.[k]||{},b[k]):b[k];return o};
+async function refresh(col,id){try{const s=await db.doc(col+'/'+id).get();if(s.exists)C[col][id]={...s.data(),id};else delete C[col][id];draw()}catch{}}
+async function del(col,id){const old=C[col][id];delete C[col][id];draw();try{await db.doc(col+'/'+id).delete()}catch{C[col][id]=old;draw();toast('Could not delete. Try again.')}}
+const find=id=>C.tasks[id]||all().find(x=>x.id===id)||all(null,plus(today(),420)).find(x=>x.id===id);
+function saveTask(id,patch){const x=find(id);if(!x)return;let base={};if(!C.tasks[id]){const{virtual,...rest}=x;base=rest}return put('tasks',id,{...base,...patch,upBy:me,upAt:Date.now()})}
+function finish(id){const x=find(id);if(!x)return;if(closed(x)){saveTask(id,{status:'todo',doneAt:0,doneBy:''});return}
+ const was=x.status;saveTask(id,{status:'done',doneAt:Date.now(),doneBy:me});
+ toast('Marked done.',[['Undo',()=>saveTask(id,{status:was,doneAt:0,doneBy:''})],['Add reference no.',()=>taskForm(id,'ref')]])}
+let tt;function toast(m,acts=[]){const e=$('#toast');e.innerHTML='<span></span>';e.firstChild.textContent=m;for(const[l,f]of acts){const b=document.createElement('button');b.className='plain';b.textContent=l;b.onclick=()=>{e.hidden=true;f()};e.append(b)}e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,acts.length?8000:5000)}
+
+function tag(x){const t=today();if(x.status==='na')return'<span class="tag">Not needed</span>';
+ if(x.status==='done')return checked(x)?'<span class="tag ok">Checked</span>':isOwner?`<button data-check="${esc(x.id)}">Check</button>`:'<span class="tag">Done</span>';
+ if(!x.due)return'<span class="tag">No date</span>';const n=days(t,x.due);
+ return n<0?`<span class="tag late">${-n}d late</span>`:n===0?'<span class="tag now">Today</span>':n===1?'<span class="tag now">Tomorrow</span>':`<span class="tag">${D(x.due).getDate()} ${MN[D(x.due).getMonth()]}</span>`}
+function item(x,o={}){const inf=[o.noWho?'':nm(x.who),x.area,x.status==='doing'||x.status==='waiting'?ST[x.status]:'',x.high&&!closed(x)?'Urgent':'',x.status==='done'&&x.doneAt?'Done '+nice(iso(new Date(x.doneAt)))+(x.due&&iso(new Date(x.doneAt))>x.due?' (late)':''):'',x.ref?'Ref '+x.ref:''].filter(Boolean);
+ return`<div class="it${closed(x)?' done':''}"><button class="tick" role="checkbox" aria-checked="${x.status==='done'}" aria-label="Done: ${esc(x.title)}" data-fin="${esc(x.id)}"></button><button class="t" data-open="${esc(x.id)}">${esc(x.title)}<small>${esc(inf.join(' · '))}</small></button>${tag(x)}</div>`}
+const daily=(who,d)=>{const s=C.staff[who];if(s?.off!=null&&s.off!==''&&D(d).getDay()===+s.off)return[];return Object.values(C.rules).filter(r=>r.freq==='daily'&&r.active!==false&&r.who===who&&(r.from||'')<=d).sort((a,b)=>(a.order||9)-(b.order||9))};
+const dayOf=(who,d)=>C.days[d+'_'+who]||{},ents=x=>Object.entries(x.entries||{}).filter(e=>e[1]&&!e[1].gone).sort((a,b)=>a[1].at-b[1].at);
+
+function vToday(){const d=S.date,t=today(),tasks=all();let l=staff();if(!isOwner&&C.staff[me]&&!C.staff[me].head)l=l.filter(s=>s.id===me);
+ return`<div class="bar"><h2>${d===t?'Today':'Work on'} ${nice(d)}</h2><button data-day="-1" aria-label="Previous day">‹</button>${d<t?'<button data-day="0">Today</button>':''}<button data-day="1" aria-label="Next day"${d>=t?' disabled':''}>›</button><button data-copy>Copy report</button></div><div class="team">`+l.map(s=>{
+ const r=daily(s.id,d),y=dayOf(s.id,d),n=r.filter(x=>y.ticks?.[x.id]).length,e=ents(y),own=tasks.filter(x=>x.who===s.id),due=d===t?own.filter(x=>!closed(x)&&x.due&&x.due<=t).sort(by):[],dn=own.filter(x=>x.status==='done'&&x.doneAt&&iso(new Date(x.doneAt))===d),nx=d===t&&!due.length?own.filter(x=>!closed(x)&&x.due>t).sort(by).slice(0,3):[];
+ const wk=[6,5,4,3,2,1,0].map(i=>{const k=plus(d,-i),q=daily(s.id,k),z=dayOf(s.id,k);return[k,q.length?q.filter(x=>z.ticks?.[x.id]).length/q.length:0,q.length]});
+ return`<section class="per"><h3>${esc(s.name)}</h3><p class="dim">${esc(s.role||'')}</p>
+ <div class="week" role="img" aria-label="Daily checklist finished, last 7 days">${wk.map(w=>`<span title="${nice(w[0])}: ${Math.round(w[1]*100)}%"><i style="height:${w[1]*100}%${w[1]?'':';border:0'}"></i></span>`).join('')}</div><div class="wl">${wk.map(w=>`<span>${WD[D(w[0]).getDay()][0]}</span>`).join('')}</div>
+ <h4>Daily checklist: ${n} of ${r.length} done</h4>${r.map(x=>{const k=y.ticks?.[x.id];return`<div class="it"><button class="tick" role="checkbox" aria-checked="${!!k}" aria-label="${esc(x.title)}" data-daily="${esc(x.id)}" data-who="${esc(s.id)}"${canFor(s.id)?'':' disabled'}></button><div style="padding:9px 2px;line-height:1.35">${esc(x.title)}${k?`<small>${clk(k)}</small>`:''}</div><span></span></div>`}).join('')||'<p class="dim">No daily work set for this day.</p>'}
+ ${due.length?`<h4>Due now: ${due.length}</h4>`+due.map(x=>item(x,{noWho:1})).join(''):''}${nx.length?'<h4>Coming up</h4>'+nx.map(x=>item(x,{noWho:1})).join(''):''}
+ ${dn.length?`<h4>Finished: ${dn.length}</h4>`+dn.map(x=>item(x,{noWho:1})).join(''):''}
+ <h4>Work entered</h4>${e.map(([k,v])=>`<div class="ent"><span>${esc(v.t)} <small class="dim">${clk(v.at)}</small></span>${canFor(s.id)?`<button class="plain" data-rm="${esc(k)}" data-who="${esc(s.id)}">Remove</button>`:''}</div>`).join('')||'<p class="dim">Nothing entered yet.</p>'}
+ ${canFor(s.id)?`<form class="add" data-add="${esc(s.id)}"><input id="n-${esc(s.id)}" maxlength="400" aria-label="Work done by ${esc(s.name)}" placeholder="What was done?"><button class="main">Add</button></form>`:''}</section>`}).join('')+'</div>'}
+
+function listed(){const t=today(),q=S.q.toLowerCase();return all().filter(x=>(!S.who||x.who===S.who)&&(!S.area||x.area===S.area)&&(!q||(x.title+' '+(x.ref||'')+' '+(x.note||'')).toLowerCase().includes(q))&&(S.state==='all'||(S.state==='open'?!closed(x):S.state==='late'?!closed(x)&&x.due&&x.due<t:S.state==='soon'?!closed(x)&&x.due&&x.due>=t&&x.due<=plus(t,7):S.state==='now'?!closed(x)&&x.due===t:S.state==='check'?x.status==='done'&&!checked(x):S.state==='waiting'?x.status==='waiting':closed(x)))).sort(by)}
+function vWorks(){const t=today(),l=listed(),g=[['Overdue',x=>!closed(x)&&x.due&&x.due<t],['Due today',x=>!closed(x)&&x.due===t],['Next 7 days',x=>!closed(x)&&x.due>t&&x.due<=plus(t,7)],['Later',x=>!closed(x)&&x.due>plus(t,7)],['No date',x=>!closed(x)&&!x.due],['Finished',closed]];
+ return`<div class="bar"><h2>Works</h2>${dl?'<button data-csv>Download list</button>':''}</div><div class="filt"><input id="q" type="search" placeholder="Search works" aria-label="Search works" value="${esc(S.q)}"><select id="f-who" aria-label="Person">${opts({'':'Everyone',...people()},S.who)}</select><select id="f-area" aria-label="Area">${opts({'':'All areas',...Object.fromEntries(AREAS.map(a=>[a,a]))},S.area)}</select><select id="f-state" aria-label="Status">${opts({open:'Pending',late:'Overdue',now:'Due today',soon:'Next 7 days',waiting:'Waiting for papers',check:'To check',done:'Finished',all:'All'},S.state)}</select></div>`+
+ (l.length?g.map(([h,f])=>{let z=l.filter(f);if(h==='Finished')z=z.sort((a,b)=>(b.doneAt||0)-(a.doneAt||0)).slice(0,150);return z.length?`<h3 class="grp" style="font-size:20px;margin-top:22px">${h}: ${z.length}</h3>`+z.map(x=>item(x)).join(''):''}).join(''):'<p class="msg">No works match these filters.</p>')}
+
+function vReturns(){const m=S.month,a=m+'-01',b=plus(addM(m,1)+'-01',-1),inM=x=>x.due>=a&&x.due<=b,isR=x=>x.rule&&C.rules[x.rule]?.freq!=='weekly';
+ const l=all(null,b).filter(x=>isR(x)&&inM(x)).sort(by),n=l.filter(closed).length,t=today();
+ const yr=[];for(const r of Object.values(C.rules))if(r.freq==='quarterly'||r.freq==='yearly')for(const o of occ(r,r.from||t,plus(t,366)))yr.push(C.tasks[o.id]||o);yr.sort(by);
+ return`<div class="two"><section><div class="bar"><h2>${mName(m)}</h2><button data-mon="-1" aria-label="Previous month">‹</button><button data-mon="1" aria-label="Next month">›</button></div><p>${l.length?`${n} of ${l.length} finished`:'Nothing falls due this month.'}</p><div class="prog"><i style="width:${l.length?n/l.length*100:0}%${n?'':';border:0'}"></i></div>${[['Government returns and payments',x=>x.legal],['Our own monthly and yearly work',x=>!x.legal]].map(([h,f])=>{const z=l.filter(f);return z.length?`<p class="grp">${h}</p>`+z.map(x=>item(x)).join(''):''}).join('')}</section>
+ <section><div class="bar" style="min-height:44px"><h2>Quarterly and annual</h2></div><p class="dim" style="margin-bottom:10px">Next 12 months. If the government extends a date, open the item and change it.</p>${yr.map(x=>item(x)).join('')}</section></div>`}
+
+function when(r){return r.freq==='daily'?'Every day':r.freq==='weekly'?'Every '+['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][+r.day]:r.freq==='monthly'?'By day '+r.day+' of the month':(r.dates||[]).map(x=>+x.slice(3)+' '+MN[+x.slice(0,2)-1]).join(', ')}
+function vSetup(){const ed=isOwner||C.staff[me]?.head;return`<div class="bar"><h2>Repeating works</h2>${ed?'<button data-rule="">Add repeating work</button>':''}</div><div class="two">`+Object.entries(FQ).map(([f,h])=>{const l=Object.values(C.rules).filter(r=>r.freq===f).sort((a,b)=>(a.day||0)-(b.day||0)||(a.order||9)-(b.order||9));return l.length?`<section><h3>${h}</h3>${l.map(r=>`<div class="it" style="grid-template-columns:minmax(0,1fr) auto"><button class="t"${ed?` data-rule="${esc(r.id)}"`:' disabled'}>${esc(r.title)}<small>${esc(nm(r.who)+' · '+when(r))}</small></button>${r.active===false?'<span class="tag">Paused</span>':r.legal?'<span class="tag">Government</span>':'<span></span>'}</div>`).join('')}</section>`:''}).join('')+`</div><div class="bar" style="margin-top:36px"><h2>Team</h2>${isOwner?'<button data-person="">Add person</button>':''}</div>${Object.values(C.staff).sort((a,b)=>(a.order||9)-(b.order||9)).map(s=>`<div class="it" style="grid-template-columns:minmax(0,1fr) auto"><button class="t"${isOwner?` data-person="${esc(s.id)}"`:' disabled'}>${esc(s.name)}<small>${esc([s.role,s.off!=null&&s.off!==''?'Weekly off '+WD[+s.off]:'No weekly off set'].filter(Boolean).join(' · '))}</small></button>${s.active===false?'<span class="tag">Left</span>':'<span></span>'}</div>`).join('')}`}
+
+function draw(){const m=$('#main');
+ for(const b of document.querySelectorAll('#tabs button'))b.toggleAttribute('aria-current',false),b.dataset.tab===S.tab&&b.setAttribute('aria-current','page');
+ $('#mename').textContent=me?nm(me):'';$('#out').hidden=!me;$('#nav').hidden=!me;
+ const ok=['staff','rules','tasks','days','checks'].every(k=>ready[k]);$('#give').hidden=!ok||!me;$('#give').textContent=isOwner||C.staff[me]?.head?'Give work':'Add my work';
+ if(!me){$('#nums').innerHTML='';if(!$('#lf'))m.innerHTML=loginHtml;return}
+ if(err){m.innerHTML=`<p class="msg">${esc(err)}</p>`;$('#nums').innerHTML='';return}
+ if(!ok){m.innerHTML=`<p class="msg">${late?'Your data has not loaded yet. Check your internet; this page keeps trying.':'Opening your accounts desk…'}</p>`;return}
+ const t=today(),a=mine(all()).filter(x=>!closed(x)&&x.due),N=[['late','overdue',a.filter(x=>x.due<t).length],['now','due today',a.filter(x=>x.due===t).length],['soon','due in 7 days',a.filter(x=>x.due>=t&&x.due<=plus(t,7)).length],['check',isOwner?'for you to check':'to be checked',mine(toCheck()).length]];
+ $('#nums').innerHTML=N.map(n=>`<button data-num="${n[0]}"><b>${n[2]}</b>${n[1]}</button>`).join('');
+ const f=document.activeElement,keep=[...m.querySelectorAll('input')].map(e=>[e.id,e.value]),fid=m.contains(f)?f.id:'',pos=fid&&'selectionStart'in f?f.selectionStart:null;
+ m.innerHTML={today:vToday,works:vWorks,returns:vReturns,setup:vSetup}[S.tab]();
+ for(const[i,v]of keep){const e=i&&document.getElementById(i);if(e&&v)e.value=v}
+ if(fid){const e=document.getElementById(fid);if(e){e.focus({preventScroll:true});if(pos!=null)try{e.setSelectionRange(pos,pos)}catch{}}}}
+
+const dlg=$('#dlg'),val=i=>$('#'+i)?.value.trim()??'';
+function open(kind,id,html,d){draft={kind,id};dlg.innerHTML=`<form id="df">${html}</form>`;if(d)for(const k in d){const e=document.getElementById(k);if(e)e.type==='checkbox'?e.checked=d[k]:e.value=d[k]}if(!dlg.open)dlg.showModal()}
+const toastIn=m=>{let e=$('#dmsg');if(!e){e=document.createElement('p');e.id='dmsg';e.setAttribute('role','alert');e.style.cssText='margin-top:12px;font-weight:600';$('#df').append(e)}e.textContent=m};
+const grab=()=>Object.fromEntries([...dlg.querySelectorAll('input,select,textarea')].filter(e=>e.id).map(e=>[e.id,e.type==='checkbox'?e.checked:e.value]));
+function taskForm(id,focus,d){const x=id?find(id):{status:'todo',who:S.who||staff()[0]?.id,due:today(),area:AREAS[0]};if(!x)return;const ns=Object.values(x.notes||{}).filter(Boolean).sort((a,b)=>a.at-b.at);
+ const own=!id||!x.rule;
+ const adm=isOwner||C.staff[me]?.head,ppl=adm?people():{[me]:nm(me)};if(!adm&&!id)x.who=me;
+ open('task',id,`<h2>${id?'Work details':adm?'Give work':'Add my work'}</h2><label>Work<input id="t-title" required maxlength="200" value="${esc(x.title)}"></label><div class="g2"><label>Given to<select id="t-who">${opts(ppl,x.who)}</select></label><label>Due date<input id="t-due" type="date" value="${esc(x.due)}"></label><label>Area<select id="t-area">${opts(Object.fromEntries(AREAS.map(a=>[a,a])),x.area)}</select></label><label>Status<select id="t-status">${opts(own?Object.fromEntries(Object.entries(ST).filter(e=>e[0]!=='na')):ST,x.status)}</select></label></div>
+ <label class="row" style="margin-top:12px"><input type="checkbox" id="t-high" style="width:24px;min-height:24px;margin:0"${x.high?' checked':''}><span style="margin:0">Urgent</span></label>
+ <label>Instructions<textarea id="t-note" rows="3" maxlength="2000">${esc(x.note??x.help??'')}</textarea></label>
+ ${id?`<label>ARN, challan or reference no.<input id="t-ref" maxlength="120" value="${esc(x.ref)}"></label><p class="grp">Updates</p>${ns.map(n=>`<div class="ent"><span>${esc(n.t)} <small class="dim">${esc(nm(n.by))}, ${nice(iso(new Date(n.at)))} ${clk(n.at)}</small></span></div>`).join('')}<label>Add an update<input id="t-new" maxlength="500" placeholder="For example: papers sent to the CA"></label>`:''}
+ <div class="row"><button class="main">${id?'Save':adm?'Give work':'Add'}</button><button type="button" data-x>Close</button>${id&&own&&(isOwner||C.staff[me]?.head)?'<button type="button" class="plain" data-del="tasks">Delete</button>':''}</div>`,d);if(!adm&&id)for(const i of['t-title','t-who','t-due','t-area','t-high','t-note'])$('#'+i).disabled=true;if(focus==='ref')$('#t-ref')?.focus()}
+function dateRows(r){const n=r.freq==='yearly'?1:4,ds=r.dates||[];return Array.from({length:n},(_,i)=>`<div class="g2"><label>Day<input id="r-d${i}" type="number" min="1" max="31" required value="${ds[i]?+ds[i].slice(3):''}"></label><label>Month<select id="r-m${i}">${opts(Object.fromEntries(MN.map((m,j)=>[' '+p2(j+1),m])),' '+(ds[i]?.slice(0,2)||p2(i*3+1)))}</select></label></div>`).join('')}
+function ruleForm(id,d,fq){const r={freq:'monthly',day:10,who:staff()[0]?.id,area:AREAS[0],...(C.rules[id]||{})};if(fq)r.freq=fq;
+ open('rule',id,`<h2>${id?'Repeating work':'Add repeating work'}</h2><label>Work<input id="r-title" required maxlength="160" value="${esc(r.title)}"></label><div class="g2"><label>Given to<select id="r-who">${opts(people(),r.who)}</select></label><label>Area<select id="r-area">${opts(Object.fromEntries(AREAS.map(a=>[a,a])),r.area)}</select></label></div><label>How often<select id="r-freq">${opts(FQ,r.freq)}</select></label>
+ ${r.freq==='weekly'?`<label>Day<select id="r-day">${opts(Object.fromEntries(WD.map((w,i)=>[' '+i,w])),' '+(+r.day%7))}</select></label>`:r.freq==='monthly'?`<label>Due by day of month<input id="r-day" type="number" min="1" max="31" required value="${esc(r.day||10)}"></label><label class="row" style="margin-top:12px"><input type="checkbox" id="r-prev" style="width:24px;min-height:24px;margin:0"${r.prev?' checked':''}><span style="margin:0">It is for the previous month</span></label>`:r.freq==='daily'?'':dateRows(r)}
+ <label>Instructions<textarea id="r-help" rows="2" maxlength="1000">${esc(r.help)}</textarea></label><label class="row" style="margin-top:12px"><input type="checkbox" id="r-legal" style="width:24px;min-height:24px;margin:0"${r.legal?' checked':''}><span style="margin:0">Government return or payment</span></label>
+ <div class="row"><button class="main">Save</button><button type="button" data-x>Close</button>${id?`<button type="button" class="plain" data-pause>${r.active===false?'Start again':'Pause'}</button><button type="button" class="plain" data-del="rules">Delete</button>`:''}</div>`,d)}
+function personForm(id,d){const s=C.staff[id]||{};open('person',id,`<h2>${id?esc(s.name):'Add person'}</h2><label>Name<input id="p-name" required maxlength="60" value="${esc(s.name)}"></label><label>Role<input id="p-role" maxlength="120" value="${esc(s.role)}"></label><label>Weekly off<select id="p-off">${opts({'':'None set',...Object.fromEntries(WD.map((w,i)=>[' '+i,w]))},s.off!=null&&s.off!==''?' '+s.off:'')}</select></label><label class="row" style="margin-top:12px"><input type="checkbox" id="p-head" style="width:24px;min-height:24px;margin:0"${s.head?' checked':''}><span style="margin:0">Head: sees the whole team and can update for them</span></label><label class="row" style="margin-top:12px"><input type="checkbox" id="p-act" style="width:24px;min-height:24px;margin:0"${s.active===false?'':' checked'}><span style="margin:0">Working with us</span></label>${id?'<p id="pinout" role="status" style="margin-top:14px"></p>':'<p class="dim" style="margin-top:12px">After saving, open this person again to make their PIN.</p>'}<div class="row"><button class="main">Save</button><button type="button" data-x>Close</button>${id?'<button type="button" class="plain" data-pin>Make new PIN</button>':''}</div>`,d)}
+dlg.addEventListener('change',e=>{if(e.target.id==='r-freq'){const v=grab(),i=draft.id,f=e.target.value;delete v['r-day'];ruleForm(i,v,f)}});
+dlg.addEventListener('close',()=>draft=null);
+dlg.addEventListener('submit',e=>{e.preventDefault();const{kind,id}=draft;
+ if(kind==='task'){const title=val('t-title');if(!title)return;const st=val('t-status'),x=id?find(id):null,p={title,who:val('t-who'),due:val('t-due'),area:val('t-area'),status:st,high:$('#t-high').checked,note:val('t-note')};
+  if(st==='done'&&x?.status!=='done')p.doneAt=Date.now(),p.doneBy=me;if(st!=='done')p.doneAt=0,p.doneBy='';
+  if(id){p.ref=val('t-ref');const n=val('t-new');if(n)p.notes={[uid()]:{t:n,by:me,at:Date.now()}};if(C.tasks[id])saveTask(id,p);else saveTask(id,p)}else{put('tasks',uid(),{...p,by:me,at:Date.now()});toast(p.who===me?'Work added.':'Work given to '+nm(p.who)+'.')}}
+ if(kind==='rule'){const f=val('r-freq'),p={title:val('r-title'),who:val('r-who'),area:val('r-area'),freq:f,help:val('r-help'),legal:$('#r-legal').checked};if(!p.title)return;if(f==='quarterly'&&new Set([0,1,2,3].map(i=>val('r-m'+i))).size<4)return toastIn('Choose four different months.');
+  if(f==='weekly'||f==='monthly')p.day=+val('r-day');if(f==='monthly')p.prev=$('#r-prev').checked;if(f==='quarterly'||f==='yearly')p.dates=Array.from({length:f==='yearly'?1:4},(_,i)=>val('r-m'+i)+'-'+p2(+val('r-d'+i)));
+  if(!id)p.from=today(),p.active=true;put('rules',id||'r'+uid(),p)}
+ if(kind==='person'){const o=val('p-off'),p={name:val('p-name'),role:val('p-role'),off:o===''?'':+o,head:$('#p-head').checked,active:$('#p-act').checked};if(!p.name)return;if(!id)p.order=Object.keys(C.staff).length+1;put('staff',id||'p'+uid(),p)}
+ dlg.close()});
+dlg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('x'in b.dataset)dlg.close();
+ if('pin'in b.dataset){const id=draft.id,o=$('#pinout');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to make it';o.textContent='The old PIN will stop working.';return}b.disabled=true;o.textContent='Making a PIN…';call('pin',[tok,id]).then(p=>{o.innerHTML='New PIN: <b style="font-size:28px"></b><br>Send it only to this person. It is shown once.';o.querySelector('b').textContent=p;b.remove()}).catch(()=>{o.textContent='The PIN was not made. Try again.';b.disabled=false})}
+ if('pause'in b.dataset){put('rules',draft.id,{active:C.rules[draft.id].active===false,...(C.rules[draft.id].active===false?{from:today()}:{})});dlg.close()}
+ if(b.dataset.del){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}del(b.dataset.del,draft.id);dlg.close()}});
+
+function report(){const d=S.date,t=today(),a=all();let l=staff();if(!isOwner&&!C.staff[me]?.head)l=l.filter(s=>s.id===me);
+ return'Accounts work, '+nice(d)+'\n'+l.map(s=>{const r=daily(s.id,d),y=dayOf(s.id,d),dn=a.filter(x=>x.who===s.id&&x.status==='done'&&x.doneAt&&iso(new Date(x.doneAt))===d),od=a.filter(x=>x.who===s.id&&!closed(x)&&x.due&&x.due<t),miss=r.filter(x=>!y.ticks?.[x.id]);
+ return`\n*${s.name}*\nDaily checklist: ${r.length-miss.length} of ${r.length}`+(miss.length?'\nNot ticked: '+miss.map(x=>x.title).join('; '):'')+(dn.length?'\nFinished: '+dn.map(x=>x.title).join('; '):'')+(ents(y).length?'\nWork: '+ents(y).map(e=>e[1].t).join('; '):'')+(d===t&&od.length?'\nOverdue: '+od.map(x=>x.title).join('; '):'')}).join('\n')}
+let dl=null;
+async function csv(){const c=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'},r=[['Work','Given to','Area','Due','Status','Finished on','Reference','Instructions'],...listed().map(x=>[x.title,nm(x.who),x.area,x.due,ST[x.status],x.doneAt?iso(new Date(x.doneAt)):'',x.ref,x.note??x.help])];
+ try{await dl.save({filename:'accounts-works-'+today()+'.csv',data:'\ufeff'+r.map(x=>x.map(c).join(',')).join('\r\n')})}catch{toast('The list was not downloaded.')}}
+$('#give').addEventListener('click',()=>taskForm());
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.tab;draw();scrollTo(0,Math.min(scrollY,$('.top').offsetHeight))}});
+$('#nums').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.tab='works';S.state=b.dataset.num;S.q=S.area='';S.who=isOwner||C.staff[me]?.head?'':me;$('#main').innerHTML='';draw()}});
+$('#main').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset;
+ if(x.fin)finish(x.fin);if(x.open)taskForm(x.open);
+ if(x.check){put('checks',x.check,{doneAt:C.tasks[x.check].doneAt,at:Date.now()})}
+ if(x.daily){const k=S.date+'_'+x.who,on=C.days[k]?.ticks?.[x.daily];put('days',k,{date:S.date,who:x.who,ticks:{[x.daily]:on?0:Date.now()}})}
+ if(x.rm)put('days',S.date+'_'+x.who,{entries:{[x.rm]:{gone:true}}});
+ if(x.day){S.date=x.day==='0'?today():plus(S.date,+x.day);draw()}if(x.mon){S.month=addM(S.month,+x.mon);draw()}
+ if('rule'in x)ruleForm(x.rule);if('person'in x)personForm(x.person);if('csv'in x)csv();
+ if('copy'in x){try{await navigator.clipboard.writeText(report());toast('Report copied. Paste it in WhatsApp.')}catch{toast('Copying is blocked in this browser.')}}});
+$('#main').addEventListener('submit',e=>{e.preventDefault();const w=e.target.dataset.add,i=e.target.querySelector('input'),t=i.value.trim();if(!t)return;i.value='';put('days',S.date+'_'+w,{date:S.date,who:w,entries:{[uid()]:{t,at:Date.now(),by:me}}}).then(ok=>{const n=document.getElementById('n-'+w);if(!ok&&n&&!n.value)n.value=t})});
+$('#main').addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;draw()}});
+$('#main').addEventListener('change',e=>{const k={'f-who':'who','f-area':'area','f-state':'state'}[e.target.id];if(k){S[k]=e.target.value;draw()}});
+setInterval(()=>{const t=today();if(t!==openDay){if(S.date===openDay)S.date=t;openDay=t;draw()}},60000);
+
+/* sign-in and the link to the Google Sheet */
+const loginHtml=`<form id="lf" style="max-width:380px"><h2>Sign in</h2><label style="display:block;margin-top:16px;font-weight:600">Your name<input id="l-name" autocomplete="username" required maxlength="60"></label><label style="display:block;margin-top:12px;font-weight:600">PIN<input id="l-pin" type="password" inputmode="numeric" autocomplete="current-password" required maxlength="6" pattern="[0-9]{6}" title="Your 6-digit PIN"></label><p id="l-msg" role="alert" style="margin-top:12px;font-weight:600"></p><button class="main" style="margin-top:14px;width:100%">Sign in</button></form>`;
+const mem=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}};
+let tok=mem('accounts-token'),raw={},busy=0,stamp=0,timer=0;
+async function call(fn,args){const stop=new AbortController(),t=setTimeout(()=>stop.abort(),40000);
+ try{const r=await(await fetch(window.API,{method:'POST',body:JSON.stringify({fn,args}),signal:stop.signal})).json();if(r.ok)return r.v;if(r.e==='signin')signOut('Please sign in again.');throw{code:r.e}}finally{clearTimeout(t)}}
+function apply(){for(const c in C){const o={};for(const i in raw[c]||{})o[i]={...raw[c][i],id:i};C[c]=o;ready[c]=true}draw()}
+async function sync(){if(!tok||busy)return;const s=stamp,k=tok;try{const r=await call('sync',[tok]);if(k!==tok||busy||s!==stamp)return;
+  const first=!ready.tasks;raw=r.data;moved=new Set(r.moved);OWN=r.owner;me=r.me;isOwner=me==='owner';late=false;if(first&&!isOwner&&!raw.staff[me]?.head)S.who='';apply()}
+ catch(e){if(tok&&!ready.tasks){late=true;draw()}}}
+async function write(fn,c,id,patch){busy++;stamp++;try{const r=await call(fn,fn==='del'?[tok,c,id]:[tok,c,id,patch]);raw[c]=raw[c]||{};if(fn==='del')delete raw[c][id];else raw[c][id]=r}finally{busy--;stamp++;if(!busy&&tok)setTimeout(()=>{if(!busy&&tok)apply()},0)}}
+db={doc:p=>{const[c,id]=p.split('/');return{update:d=>write('save',c,id,d),delete:()=>write('del',c,id),get:async()=>({exists:!!raw[c]?.[id],data:()=>raw[c][id]})}}};
+function signOut(msg){tok=null;mem('accounts-token',null);me='';isOwner=false;raw={};for(const c in C)C[c]={};ready={};if(dlg.open)dlg.close();$('#main').innerHTML='';S.tab='today';draw();if(msg)$('#l-msg').textContent=msg}
+$('#out').addEventListener('click',()=>signOut());
+$('#main').addEventListener('submit',async e=>{if(e.target.id!=='lf')return;e.stopImmediatePropagation();e.preventDefault();const b=e.target.querySelector('button'),m=$('#l-msg');b.disabled=true;b.textContent='Signing in…';m.textContent='';
+ try{const r=await call('login',[$('#l-name').value,$('#l-pin').value]);tok=r.token;mem('accounts-token',tok);me=r.me;isOwner=me==='owner';late=false;draw();scrollTo(0,0);await sync()}
+ catch(x){m.textContent=x.code==='wrong'?'The name or PIN is not right.':x.code==='locked'?'Too many wrong tries. Wait 15 minutes, or ask for a new PIN.':'Could not connect. Check your internet and try again.';b.disabled=false;b.textContent='Sign in'}},true);
+if(tok){me=tok.split('.')[0];isOwner=me==='owner'}
+draw();sync();setInterval(()=>{if(!document.hidden)sync()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});addEventListener('online',sync);
+dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}};
+/* install */
+const alone=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);let ev;
+if(!alone&&!mem('accounts-noinstall')){addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;$('#inst').hidden=false});if(ios)$('#inst').hidden=false}
+$('#instb').onclick=()=>{if(ev){ev.prompt();$('#inst').hidden=true}else{open('help','','<h2>Install on iPhone</h2><ol><li>Open this page in Safari.</li><li>Tap Share, the square with an arrow.</li><li>Tap Add to Home Screen, then Add.</li><li>Open the app from its icon and sign in there.</li></ol><div class="row"><button type="button" data-x>Close</button></div>')}};
+$('#instx').onclick=()=>{$('#inst').hidden=true;mem('accounts-noinstall','1')};
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
