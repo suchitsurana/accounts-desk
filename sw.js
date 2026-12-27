@@ -1,12 +1,13 @@
 /* Opens the app screen even on a weak connection. Accounts data is never stored here. */
-const C='accounts-v18',F=['./','manifest.json','icon-192.png','icon-512.png','icon-180.png'];
+const C='accounts-v19',F=['./','manifest.json','icon-192.png','icon-512.png','icon-180.png'];
 addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('accounts-')&&x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
 e.respondWith(fetch(e.request,{cache:'no-cache'}).then(r=>{if(r.ok){const c=r.clone();e.waitUntil(caches.open(C).then(x=>x.put(e.request,c)))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true})))});
 /* Alerts: the push itself is empty; the wording is fetched for this phone only. */
 const A='https://script.google.com/macros/s/AKfycbwUyM6x2DtAk-2a-m4nhERCveKKL0DQMm-AZfMXkKR8OWrB6Ru1mJOvSECiaHv2ti7BVw/exec';
-addEventListener('push',e=>e.waitUntil((async()=>{let t='';try{const s=await registration.pushManager.getSubscription(),c=new AbortController();setTimeout(()=>c.abort(),12000);
- const r=await(await fetch(A,{method:'POST',body:JSON.stringify({fn:'alertText',args:[s.endpoint]}),signal:c.signal})).json();t=r.ok&&r.v||''}catch{}
- await registration.showNotification('Accounts desk',{body:t||'You have an update. Open the app to see it.',icon:'icon-192.png',badge:'icon-192.png',tag:'a'+Date.now(),vibrate:[200,100,200]})})()));
-addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{const w=l.find(x=>x.url.startsWith(registration.scope));return w?w.focus():clients.openWindow('./')}))});
+addEventListener('push',e=>e.waitUntil((async()=>{let t='',id='';try{const s=await registration.pushManager.getSubscription(),c=new AbortController();setTimeout(()=>c.abort(),12000);
+ const r=await(await fetch(A,{method:'POST',body:JSON.stringify({fn:'alertText',args:[s.endpoint,1]}),signal:c.signal})).json();if(r.ok&&r.v){t=r.v.t||'';id=r.v.id||''}}catch{}
+ (await clients.matchAll({type:'window'})).forEach(c=>c.postMessage({news:1}));
+ await registration.showNotification('Accounts desk',{body:t||'You have an update. Open the app to see it.',icon:'icon-192.png',badge:'icon-192.png',tag:'a'+Date.now(),data:{id},vibrate:[200,100,200]})})()));
+addEventListener('notificationclick',e=>{e.notification.close();const id=e.notification.data?.id||'';e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{const w=l.find(x=>x.url.startsWith(registration.scope));if(w){w.postMessage({open:id});return w.focus()}return clients.openWindow('./'+(id?'#w='+id:''))}))});
