@@ -100,7 +100,7 @@ const AREAS=['GST','Income tax','TDS','Salary, PF and ESI','Bank','Brands and pa
 const ST={todo:'Not started',doing:'In progress',waiting:'Waiting for papers',done:'Done',na:'Not needed this time'};
 const FQ={daily:'Every day',weekly:'Every week',monthly:'Every month',quarterly:'Four times a year',yearly:'Every year'};
 const opts=(o,v)=>Object.entries(o).map(([k,t])=>`<option value="${esc(k)}"${k===String(v??'')?' selected':''}>${esc(t)}</option>`).join('');
-let canFile=false,att=[],team=null,syncAt=0,OWN='Manager',moved=new Set(),db=null,isOwner=false,ready={},err='',late=false,me='',S={tab:'today',date:today(),month:today().slice(0,7),sal:salM(),lq:'',q:'',who:'',area:'',state:'open'};
+let pk='',al='',canFile=false,att=[],team=null,syncAt=0,OWN='Manager',moved=new Set(),db=null,isOwner=false,ready={},err='',late=false,me='',S={tab:'today',date:today(),month:today().slice(0,7),sal:salM(),lq:'',q:'',who:'',area:'',state:'open'};
 const C={staff:{},rules:{},tasks:{},days:{},checks:{},loans:{}};
 let draft=null,openDay=today();
 
@@ -195,8 +195,11 @@ function vTeam(){const t=today(),adm=isOwner||C.staff[me]?.head,isT=n=>dayAt(n)=
  f.map(x=>`<div class="ent"><span>${esc(x.title)}${canFor(x.who)?'<br>'+talkBtn(x):''}</span><span class="tag ok" style="flex:none">Finished ${clk(x.doneAt)}</span></div>`).join('')+
  o.map(e=>`<div class="ent"><span>${esc(e.t)} <small class="dim">${clk(e.at)}</small></span></div>`).join('')+
  (w.length||f.length||o.length?'':`<p class="dim" style="margin-top:8px">${off?'On weekly off today.':'Has not added any work today.'}</p>`)+'</section>').join('')+'</div>'}
+const alWhat=()=>isOwner?'when a work is finished, a staff payment is made or someone replies to you':'when work is given to you or someone replies to you';
+function alBox(){if(!pk||al==='on'||al==='no'||!al||+(mem('accounts-alhide')||0)>Date.now())return'';return`<div class="gbox" style="margin:0 0 22px;padding:12px 14px"><b>${al==='blocked'?'Alerts are blocked on this phone':'Get an alert on this phone'}</b><p style="margin:4px 0 10px">${al==='blocked'?'Open your phone settings, find this app or Chrome, and allow notifications.':al==='install'?'On iPhone, install this app first: in Safari tap Share, then Add to Home Screen. Open it from its icon to turn on alerts.':'You get it '+alWhat()+', even when the app is closed.'}</p><div class="row">${al==='off'?'<button class="main" data-alon>Turn on alerts</button>':''}<button data-alhide>Not now</button></div></div>`}
+function alSet(){return pk?`<div class="bar" style="margin-top:36px"><h2>Alerts on this phone</h2></div><p>${{on:'On. You get an alert '+alWhat()+'.',off:'Off.',blocked:'Blocked in your phone settings. Allow notifications for this app or Chrome.',install:'On iPhone, add this app to your Home Screen first, then open it from its icon.'}[al]||'This phone or browser does not support alerts.'}</p><div class="row" style="margin-top:10px">${al==='on'?'<button data-altest>Send a test alert</button><button data-aloff>Turn off</button>':al==='off'?'<button class="main" data-alon>Turn on alerts</button>':''}</div>`:''}
 function vToday(){const d=S.date,t=today(),tasks=all();let l=staff();if(!isOwner&&C.staff[me]&&!C.staff[me].head)l=l.filter(s=>s.id===me);
- return`<div class="bar"><h2>${d===t?'Today':'Work on'} ${nice(d)}</h2><button data-day="-1" aria-label="Previous day">‹</button>${d<t?'<button data-day="0">Today</button>':''}<button data-day="1" aria-label="Next day"${d>=t?' disabled':''}>›</button><button data-copy>Copy report</button></div><div class="team">`+l.map(s=>{
+ return`<div class="bar"><h2>${d===t?'Today':'Work on'} ${nice(d)}</h2><button data-day="-1" aria-label="Previous day">‹</button>${d<t?'<button data-day="0">Today</button>':''}<button data-day="1" aria-label="Next day"${d>=t?' disabled':''}>›</button><button data-copy>Copy report</button></div>${d===t?alBox():''}<div class="team">`+l.map(s=>{
  const lo=d===t?toPay().filter(x=>x.who===s.id&&(x.due||t)<=t):[],r=daily(s.id,d),y=dayOf(s.id,d),n=r.filter(x=>y.ticks?.[x.id]).length,e=ents(y),own=tasks.filter(x=>x.who===s.id),due=d===t?own.filter(x=>x.status==='todo'&&x.due&&x.due<=t).sort(by):[],dn=own.filter(x=>x.status==='done'&&x.doneAt&&iso(new Date(x.doneAt))===d),nx=d===t&&!due.length?own.filter(x=>x.status==='todo'&&x.due>t).sort(by).slice(0,3):[];
  const wk=[6,5,4,3,2,1,0].map(i=>{const k=plus(d,-i),q=daily(s.id,k),z=dayOf(s.id,k);return[k,q.length?q.filter(x=>z.ticks?.[x.id]).length/q.length:0,q.length]});
  return`<section class="per"><h3>${esc(s.name)}</h3><p class="dim">${esc(s.role||'')}</p>
@@ -293,7 +296,7 @@ function draw(){const m=$('#main');
  const t=today(),a=mine(all()).filter(x=>!closed(x)&&x.due),N=[['late','overdue',a.filter(x=>x.due<t).length],['now','due today',a.filter(x=>x.due===t).length],['soon','due in 7 days',a.filter(x=>x.due>=t&&x.due<=plus(t,7)).length],['check',isOwner?'for you to check':'to be checked',mine(toCheck()).length]];
  $('#nums').innerHTML=N.map(n=>`<button data-num="${n[0]}"><b>${n[2]}</b>${n[1]}</button>`).join('')+give(mine(toPay()),t);
  const f=document.activeElement,keep=[...m.querySelectorAll('input')].map(e=>[e.id,e.value]),fid=m.contains(f)?f.id:'',pos=fid&&'selectionStart'in f?f.selectionStart:null;
- m.innerHTML={today:vToday,team:vTeam,works:vWorks,adv:vAdv,returns:vReturns,setup:vSetup}[S.tab]();
+ m.innerHTML={today:vToday,team:vTeam,works:vWorks,adv:vAdv,returns:vReturns,setup:()=>vSetup()+alSet()}[S.tab]();
  for(const[i,v]of keep){const e=i&&document.getElementById(i);if(e&&v)e.value=v}
  if(fid){const e=document.getElementById(fid);if(e){e.focus({preventScroll:true});if(pos!=null)try{e.setSelectionRange(pos,pos)}catch{}}}}
 
@@ -358,7 +361,7 @@ $('#give').addEventListener('click',()=>isOwner||C.staff[me]?.head?taskForm():ta
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.tab;draw();scrollTo(0,Math.min(scrollY,$('.top').offsetHeight))}});
 $('#nums').addEventListener('click',e=>{const b=e.target.closest('button');if(b?.dataset.num==='adv'){S.tab='adv';draw();return}if(b){S.tab='works';S.state=b.dataset.num;S.q=S.area='';S.who=isOwner||C.staff[me]?.head?'':me;$('#main').innerHTML='';draw()}});
 $('#main').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset;
- if(x.talk){talkForm(x.talk);return}if('sync'in x){b.disabled=true;b.textContent='Refreshing…';sync().finally(draw);return}if(x.take)takeForm(x.take);if(x.prog)progForm(x.prog);if(x.fin)finish(x.fin);if(x.open)taskForm(x.open);
+ if('alon'in x){alOn(b);return}if('aloff'in x){alOff();return}if('altest'in x){alTest();return}if('alhide'in x){mem('accounts-alhide',String(Date.now()+3*864e5));draw();return}if(x.talk){talkForm(x.talk);return}if('sync'in x){b.disabled=true;b.textContent='Refreshing…';sync().finally(draw);return}if(x.take)takeForm(x.take);if(x.prog)progForm(x.prog);if(x.fin)finish(x.fin);if(x.open)taskForm(x.open);
  if(x.check){put('checks',x.check,{doneAt:C.tasks[x.check].doneAt,at:Date.now()})}
  if(x.daily){const k=S.date+'_'+x.who,on=C.days[k]?.ticks?.[x.daily];put('days',k,{date:S.date,who:x.who,ticks:{[x.daily]:on?0:Date.now()}})}
  if(x.rm)put('days',S.date+'_'+x.who,{entries:{[x.rm]:{gone:true}}});
@@ -381,20 +384,31 @@ async function call(fn,args,ms=40000){const stop=new AbortController(),t=setTime
  try{const r=await(await fetch(window.API,{method:'POST',body:JSON.stringify({fn,args}),signal:stop.signal})).json();if(r.ok)return r.v;if(r.e==='signin')signOut('Please sign in again.');throw{code:r.e}}finally{clearTimeout(t)}}
 function apply(){for(const c in C){const o={};for(const i in raw[c]||{})o[i]={...raw[c][i],id:i};C[c]=o;ready[c]=true}draw()}
 async function sync(){if(!tok||busy)return;const s=stamp,k=tok;try{const r=await call('sync',[tok]);if(k!==tok||busy||s!==stamp)return;
-  const first=!ready.tasks;raw=r.data;team=r.team||null;canFile=!!r.files;syncAt=Date.now();moved=new Set(r.moved);OWN=r.owner;me=r.me;isOwner=me==='owner';late=false;if(first&&!isOwner&&!raw.staff[me]?.head)S.who='';apply()}
+  const first=!ready.tasks;raw=r.data;pk=r.pk||'';team=r.team||null;canFile=!!r.files;syncAt=Date.now();moved=new Set(r.moved);OWN=r.owner;me=r.me;isOwner=me==='owner';late=false;if(first&&!isOwner&&!raw.staff[me]?.head)S.who='';apply()}
  catch(e){if(tok&&!ready.tasks){late=true;draw()}}}
 async function write(fn,c,id,patch){busy++;stamp++;try{const r=await call(fn,fn==='del'?[tok,c,id]:[tok,c,id,patch]);raw[c]=raw[c]||{};if(fn==='del')delete raw[c][id];else raw[c][id]=r}finally{busy--;stamp++;if(!busy&&tok)setTimeout(()=>{if(!busy&&tok)apply()},0)}}
 db={doc:p=>{const[c,id]=p.split('/');return{update:d=>write('save',c,id,d),delete:()=>write('del',c,id),get:async()=>({exists:!!raw[c]?.[id],data:()=>raw[c][id]})}}};
-function signOut(msg){tok=null;mem('accounts-token',null);me='';isOwner=false;raw={};team=null;for(const z of seen.values())URL.revokeObjectURL(z.u);seen.clear();for(const c in C)C[c]={};ready={};if(dlg.open)dlg.close();$('#main').innerHTML='';S.tab='today';draw();if(msg)$('#l-msg').textContent=msg}
+function signOut(msg){tok=null;mem('accounts-token',null);if(al==='on')alOff(1);me='';isOwner=false;raw={};team=null;for(const z of seen.values())URL.revokeObjectURL(z.u);seen.clear();for(const c in C)C[c]={};ready={};if(dlg.open)dlg.close();$('#main').innerHTML='';S.tab='today';draw();if(msg)$('#l-msg').textContent=msg}
 $('#out').addEventListener('click',()=>signOut());
 $('#main').addEventListener('submit',async e=>{if(e.target.id!=='lf')return;e.stopImmediatePropagation();e.preventDefault();const b=e.target.querySelector('button'),m=$('#l-msg');b.disabled=true;b.textContent='Signing in…';m.textContent='';
- try{const r=await call('login',[$('#l-name').value,$('#l-pin').value]);tok=r.token;mem('accounts-token',tok);me=r.me;isOwner=me==='owner';late=false;draw();scrollTo(0,0);await sync()}
+ try{const r=await call('login',[$('#l-name').value,$('#l-pin').value]);tok=r.token;mem('accounts-token',tok);me=r.me;isOwner=me==='owner';late=false;draw();scrollTo(0,0);await sync();alState()}
  catch(x){m.textContent=x.code==='wrong'?'The name or PIN is not right.':x.code==='locked'?'Too many wrong tries. Wait 15 minutes, or ask for a new PIN.':'Could not connect. Check your internet and try again.';b.disabled=false;b.textContent='Sign in'}},true);
 if(tok){me=tok.split('.')[0];isOwner=me==='owner'}
-draw();sync();setInterval(()=>{if(!document.hidden)sync()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});addEventListener('online',sync);
+draw();sync().then(()=>alState());setInterval(()=>{if(!document.hidden)sync()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});addEventListener('online',sync);
 dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}};
+/* alerts on this phone */
+const swr=()=>Promise.race([navigator.serviceWorker.ready,new Promise((_,j)=>setTimeout(()=>j(Error('sw')),8000))]);
+async function alState(){let z='no',sub=null;if('serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window){try{sub=await(await swr()).pushManager.getSubscription();z=Notification.permission==='denied'?'blocked':sub&&Notification.permission==='granted'?'on':'off'}catch{z='no'}}else if(ios&&!alone)z='install';
+ if(z==='on'&&me&&tok){const k=[me,sub.endpoint.slice(-24),today()].join('|');if(mem('accounts-alert')!==k)try{await call('alertOn',[tok,sub.endpoint]);mem('accounts-alert',k)}catch{}}
+ if(z!==al){al=z;if(me)draw()}}
+async function alOn(b){if(b)b.disabled=true;try{if(await Notification.requestPermission()!=='granted'){await alState();toast('Alerts are not allowed on this phone.',[],8000);return}
+ const r=await swr(),k=atob(pk.replace(/-/g,'+').replace(/_/g,'/')),sub=await r.pushManager.getSubscription()||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(k,c=>c.charCodeAt(0))});
+ await call('alertOn',[tok,sub.endpoint]);mem('accounts-alert',[me,sub.endpoint.slice(-24),today()].join('|'));al='on';draw();await call('alertTest',[tok,sub.endpoint]);toast('Alerts are on. A test alert should arrive in a few seconds.')}
+ catch(e){console.error(e);toast('Alerts could not be turned on. Check your internet and try again.')}finally{if(b)b.disabled=false}}
+async function alOff(quiet){try{const sub=await(await swr()).pushManager.getSubscription();if(sub){const e=sub.endpoint;await sub.unsubscribe();await call('alertOff',[e])}}catch{}mem('accounts-alert',null);al='off';if(!quiet){draw();toast('Alerts are off on this phone.')}}
+async function alTest(){try{const sub=await(await swr()).pushManager.getSubscription();await call('alertTest',[tok,sub.endpoint]);toast('Test alert sent. It should arrive in a few seconds.')}catch{toast('The test alert was not sent. Turn alerts off and on, then try again.')}}
 /* install */
-const alone=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);let ev;
+var alone=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);let ev;
 if(!alone&&!mem('accounts-noinstall')){addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;$('#inst').hidden=false});if(ios)$('#inst').hidden=false}
 $('#instb').onclick=()=>{if(ev){ev.prompt();$('#inst').hidden=true}else{open('help','','<h2>Install on iPhone</h2><ol><li>Open this page in Safari.</li><li>Tap Share, the square with an arrow.</li><li>Tap Add to Home Screen, then Add.</li><li>Open the app from its icon and sign in there.</li></ol><div class="row"><button type="button" data-x>Close</button></div>')}};
 $('#instx').onclick=()=>{$('#inst').hidden=true;mem('accounts-noinstall','1')};
