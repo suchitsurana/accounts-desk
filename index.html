@@ -33,7 +33,7 @@ input,select,textarea{width:100%;min-height:44px;border:1.5px solid var(--line);
 .nums b{display:block;font:700 clamp(36px,8vw,64px)/1 "Space Grotesk",Inter,sans-serif}
 nav{position:sticky;top:0;z-index:5;background:var(--field);border-bottom:2px solid var(--ink)}
 nav .w{display:flex;gap:2px;min-height:12px}
-nav button{border:0;border-radius:8px 8px 0 0;flex:0 1 auto;padding:8px 16px}@media(max-width:560px){nav .w{padding-inline:6px;justify-content:space-between}nav button{padding:8px 7px;font-size:15px}}@media(max-width:374px){nav button{padding:8px 4px;font-size:14px}}
+nav button{border:0;border-radius:8px 8px 0 0;flex:0 1 auto;padding:8px 16px}@media(max-width:560px){nav .w{padding-inline:4px;justify-content:space-between;overflow-x:auto;scrollbar-width:none}nav button{padding:8px 6px;font-size:14.5px;white-space:nowrap;flex:none}}@media(max-width:400px){nav button{padding:8px 5px;font-size:14px}}@media(max-width:374px){nav button{padding:8px 4px;font-size:13px}}
 nav button[aria-current=page]{background:var(--ink);color:var(--bg)}
 </style>
 <div id="inst" hidden style="background:var(--ink);color:var(--bg)"><div class="w row" style="padding-block:6px"><span style="flex:1">Keep this app on your phone</span><button id="instb" style="border-color:currentColor">Install</button><button id="instx" class="plain">Not now</button></div></div>
@@ -41,7 +41,7 @@ nav button[aria-current=page]{background:var(--ink);color:var(--bg)}
 <div class="row"><h1>Accounts desk</h1><span class="row"><span id="mename"></span><button id="out" class="plain" hidden>Sign out</button></span></div>
 <div class="nums" id="nums"></div></div></header>
 <nav id="nav" hidden><div class="w" id="tabs">
-<button data-tab="today">Today</button><button data-tab="works">Works</button><button data-tab="adv">Advances</button><button data-tab="returns">Returns</button><button data-tab="setup">Set up</button></div></nav>
+<button data-tab="today">Today</button><button data-tab="team">Team</button><button data-tab="works">Works</button><button data-tab="adv">Advances</button><button data-tab="returns">Returns</button><button data-tab="setup">Set up</button></div></nav>
 <style>
 main{padding-block:20px 110px;min-height:60vh}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}.bar h2{margin-right:auto}
@@ -98,7 +98,7 @@ const AREAS=['GST','Income tax','TDS','Salary, PF and ESI','Bank','Brands and pa
 const ST={todo:'Not started',doing:'In progress',waiting:'Waiting for papers',done:'Done',na:'Not needed this time'};
 const FQ={daily:'Every day',weekly:'Every week',monthly:'Every month',quarterly:'Four times a year',yearly:'Every year'};
 const opts=(o,v)=>Object.entries(o).map(([k,t])=>`<option value="${esc(k)}"${k===String(v??'')?' selected':''}>${esc(t)}</option>`).join('');
-let OWN='Manager',moved=new Set(),db=null,isOwner=false,ready={},err='',late=false,me='',S={tab:'today',date:today(),month:today().slice(0,7),sal:salM(),lq:'',q:'',who:'',area:'',state:'open'};
+let team=null,syncAt=0,OWN='Manager',moved=new Set(),db=null,isOwner=false,ready={},err='',late=false,me='',S={tab:'today',date:today(),month:today().slice(0,7),sal:salM(),lq:'',q:'',who:'',area:'',state:'open'};
 const C={staff:{},rules:{},tasks:{},days:{},checks:{},loans:{}};
 let draft=null,openDay=today();
 
@@ -150,8 +150,9 @@ const dayOf=(who,d)=>C.days[d+'_'+who]||{},ents=x=>Object.entries(x.entries||{})
 /* works taken up: who is doing what, how far it is, and the last remark */
 const dayAt=n=>n?iso(new Date(n)):'',notesOf=(x,d)=>Object.values(x.notes||{}).filter(n=>n&&n.at&&(!d||dayAt(n.at)===d)).sort((a,b)=>a.at-b.at),atT=n=>dayAt(n)===today()?clk(n):nice(dayAt(n))+' '+clk(n);
 const working=id=>all().filter(x=>x.who===id&&(x.status==='doing'||x.status==='waiting')).sort((a,b)=>(b.startAt||0)-(a.startAt||0));
+const say=n=>{const t=n.t.replace(/^(\d+% done|Started)(, waiting)?(\. |$)/,'');return t?esc(t)+' ('+atT(n.at)+')':'Updated '+atT(n.at)};
 function workRow(x){const n=notesOf(x).at(-1),p=+x.prog||0,fresh=[x.startAt,n?.at].some(a=>dayAt(a)===today()),late=x.due&&x.due<=today();
- return`<div class="wk"><div class="wkh"><button class="t" data-open="${esc(x.id)}">${esc(x.title)}</button>${canFor(x.who)?`<button class="pay main" data-prog="${esc(x.id)}" aria-label="Update ${esc(x.title)}">Update</button>`:''}</div><div class="pb" role="img" aria-label="${p}% done"><i style="width:${p}%"></i></div><small><b>${p?p+'% done':'Started'}</b>${x.status==='waiting'?' · waiting for papers':''}${x.startAt?' · started '+atT(x.startAt):''}${late?' '+tag(x):''}${fresh?'':' <span class="tag">No update today</span>'}</small>${n?`<small>${esc(n.t)} <span>(${atT(n.at)})</span></small>`:''}</div>`}
+ return`<div class="wk"><div class="wkh"><button class="t" data-open="${esc(x.id)}">${esc(x.title)}</button>${canFor(x.who)?`<button class="pay main" data-prog="${esc(x.id)}" aria-label="Update ${esc(x.title)}">Update</button>`:''}</div><div class="pb" role="img" aria-label="${p}% done"><i style="width:${p}%"></i></div><small><b>${p?p+'% done':'Started'}</b>${x.status==='waiting'?' · waiting for papers':''}${x.startAt?' · started '+atT(x.startAt):''}${late?' '+tag(x):''}${fresh?'':' <span class="tag">No update today</span>'}</small>${n?`<small>${say(n)}</small>`:''}</div>`}
 function vWorking(s,d){const c=canFor(s.id);if(d!==today()){const z=Object.values(C.tasks).filter(x=>x.who===s.id&&notesOf(x,d).length);return z.length?`<h4>Worked on: ${z.length}</h4>`+z.map(x=>`<div class="ent"><button class="t" data-open="${esc(x.id)}">${esc(x.title)}</button><span>${esc(notesOf(x,d).at(-1).t)}</span></div>`).join(''):''}
  const w=working(s.id);return`<h4>Working on: ${w.length}</h4>${w.map(workRow).join('')||'<p class="dim">No work taken up yet.</p>'}${c?`<button data-take="${esc(s.id)}" style="margin-top:10px">${s.id===me?'Start a work':'Add a work for '+esc(s.name)}</button>`:''}`}
 function takeForm(who){const t=today(),l=all().filter(x=>x.who===who&&x.status==='todo'&&(!x.due||x.due<=plus(t,31))).sort(by).slice(0,15);
@@ -159,6 +160,17 @@ function takeForm(who){const t=today(),l=all().filter(x=>x.who===who&&x.status==
 function begin(id){saveTask(id,{status:'doing',startAt:Date.now()});toast('Work started. Tap Update to record progress.')}
 function progForm(id){const x=find(id);if(!x)return;const p=+x.prog||0,near=[0,25,50,75].reduce((a,v)=>Math.abs(v-p)<Math.abs(a-p)?v:a,0),ns=notesOf(x).slice(-5).reverse();
  open('prog',id,`<h2>Update progress</h2><p style="margin-top:8px">${esc(x.title)}</p><input type="hidden" id="g-p" value="${near}"><div class="seg five" role="group" aria-label="How much is done">${[[0,'Started'],[25,'25%'],[50,'50%'],[75,'75%'],[100,'Done']].map(([v,l])=>`<button type="button" data-pg="${v}" aria-pressed="${v===near}">${l}</button>`).join('')}</div><label>Remark<input id="g-t" maxlength="400" autocomplete="off" placeholder="For example: 3 entries still to match"></label><label class="row" style="margin-top:14px"><input type="checkbox" id="g-w" style="width:24px;min-height:24px;margin:0"${x.status==='waiting'?' checked':''}><span style="margin:0">Waiting for papers or a reply</span></label><div class="row"><button class="main">Save</button><button type="button" data-x>Close</button></div>${ns.length?`<p class="grp">Earlier updates</p>${ns.map(n=>`<div class="ent"><span>${esc(n.t)} <small class="dim">${esc(nm(n.by))}, ${atT(n.at)}</small></span></div>`).join('')}`:''}`)}
+/* one screen for everyone: who is doing what today */
+function vTeam(){const t=today(),adm=isOwner||C.staff[me]?.head,isT=n=>dayAt(n)===t,src=[...all().filter(x=>adm||x.who===me),...(adm?[]:team?.works||[])];
+ const L=staff().map(s=>{const w=src.filter(x=>x.who===s.id&&(x.status==='doing'||x.status==='waiting')).sort((a,b)=>(b.startAt||0)-(a.startAt||0)),f=src.filter(x=>x.who===s.id&&x.status==='done'&&isT(x.doneAt)),o=adm||s.id===me?ents(dayOf(s.id,t)).map(e=>e[1]):(team?.other||[]).filter(e=>e.who===s.id);
+  const fr=x=>isT(x.startAt)||notesOf(x,t).length,off=s.off!=null&&s.off!==''&&D(t).getDay()===+s.off;return{s,w,f,o,fr,on:w.some(fr)||f.length||o.length,off}});
+ const no=L.filter(z=>!z.on&&!z.off);
+ return`<div class="bar"><h2>Everyone today</h2><button data-sync>Refresh</button></div><p>${no.length?`<b>No update yet today:</b> ${esc(no.map(z=>z.s.name).join(', '))}`:'Everyone has updated their work today.'}</p><p class="dim" style="margin:4px 0 22px">Updated ${syncAt?clk(syncAt):''}. New updates appear within a minute or two.</p><div class="team">`+
+ L.map(({s,w,f,o,fr,on,off})=>`<section class="per"><div class="wkh"><h3 style="flex:1">${esc(s.name)}</h3><span class="tag${on?' ok':''}">${on?[w.length?w.length+' in hand':'',f.length?f.length+' finished':''].filter(Boolean).join(', ')||'Updated':off?'Weekly off':'No update yet'}</span></div>`+
+ w.map(x=>{const n=notesOf(x).at(-1),p=+x.prog||0;return`<div class="wk"><b>${esc(x.title)}</b><div class="pb" role="img" aria-label="${p}% done"><i style="width:${p}%"></i></div><small><b>${p?p+'% done':'Started'}</b>${x.status==='waiting'?' · waiting for papers':''}${fr(x)?'':' · no update today'}</small>${n?`<small>${say(n)}</small>`:x.startAt?`<small>Started ${atT(x.startAt)}</small>`:''}</div>`}).join('')+
+ f.map(x=>`<div class="ent"><span>${esc(x.title)}</span><span class="tag ok" style="flex:none">Finished ${clk(x.doneAt)}</span></div>`).join('')+
+ o.map(e=>`<div class="ent"><span>${esc(e.t)} <small class="dim">${clk(e.at)}</small></span></div>`).join('')+
+ (w.length||f.length||o.length?'':`<p class="dim" style="margin-top:8px">${off?'On weekly off today.':'Has not added any work today.'}</p>`)+'</section>').join('')+'</div>'}
 function vToday(){const d=S.date,t=today(),tasks=all();let l=staff();if(!isOwner&&C.staff[me]&&!C.staff[me].head)l=l.filter(s=>s.id===me);
  return`<div class="bar"><h2>${d===t?'Today':'Work on'} ${nice(d)}</h2><button data-day="-1" aria-label="Previous day">‹</button>${d<t?'<button data-day="0">Today</button>':''}<button data-day="1" aria-label="Next day"${d>=t?' disabled':''}>›</button><button data-copy>Copy report</button></div><div class="team">`+l.map(s=>{
  const lo=d===t?toPay().filter(x=>x.who===s.id&&(x.due||t)<=t):[],r=daily(s.id,d),y=dayOf(s.id,d),n=r.filter(x=>y.ticks?.[x.id]).length,e=ents(y),own=tasks.filter(x=>x.who===s.id),due=d===t?own.filter(x=>x.status==='todo'&&x.due&&x.due<=t).sort(by):[],dn=own.filter(x=>x.status==='done'&&x.doneAt&&iso(new Date(x.doneAt))===d),nx=d===t&&!due.length?own.filter(x=>x.status==='todo'&&x.due>t).sort(by).slice(0,3):[];
@@ -255,7 +267,7 @@ function draw(){const m=$('#main');
  const t=today(),a=[...mine(all()).filter(x=>!closed(x)&&x.due),...mine(toPay()).map(x=>({due:x.due||t}))],N=[['late','overdue',a.filter(x=>x.due<t).length],['now','due today',a.filter(x=>x.due===t).length],['soon','due in 7 days',a.filter(x=>x.due>=t&&x.due<=plus(t,7)).length],['check',isOwner?'for you to check':'to be checked',mine(toCheck()).length]];
  $('#nums').innerHTML=N.map(n=>`<button data-num="${n[0]}"><b>${n[2]}</b>${n[1]}</button>`).join('');
  const f=document.activeElement,keep=[...m.querySelectorAll('input')].map(e=>[e.id,e.value]),fid=m.contains(f)?f.id:'',pos=fid&&'selectionStart'in f?f.selectionStart:null;
- m.innerHTML={today:vToday,works:vWorks,adv:vAdv,returns:vReturns,setup:vSetup}[S.tab]();
+ m.innerHTML={today:vToday,team:vTeam,works:vWorks,adv:vAdv,returns:vReturns,setup:vSetup}[S.tab]();
  for(const[i,v]of keep){const e=i&&document.getElementById(i);if(e&&v)e.value=v}
  if(fid){const e=document.getElementById(fid);if(e){e.focus({preventScroll:true});if(pos!=null)try{e.setSelectionRange(pos,pos)}catch{}}}}
 
@@ -318,7 +330,7 @@ $('#give').addEventListener('click',()=>isOwner||C.staff[me]?.head?taskForm():ta
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.tab;draw();scrollTo(0,Math.min(scrollY,$('.top').offsetHeight))}});
 $('#nums').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.tab='works';S.state=b.dataset.num;S.q=S.area='';S.who=isOwner||C.staff[me]?.head?'':me;$('#main').innerHTML='';draw()}});
 $('#main').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset;
- if(x.take)takeForm(x.take);if(x.prog)progForm(x.prog);if(x.fin)finish(x.fin);if(x.open)taskForm(x.open);
+ if('sync'in x){b.disabled=true;b.textContent='Refreshing…';sync().finally(draw);return}if(x.take)takeForm(x.take);if(x.prog)progForm(x.prog);if(x.fin)finish(x.fin);if(x.open)taskForm(x.open);
  if(x.check){put('checks',x.check,{doneAt:C.tasks[x.check].doneAt,at:Date.now()})}
  if(x.daily){const k=S.date+'_'+x.who,on=C.days[k]?.ticks?.[x.daily];put('days',k,{date:S.date,who:x.who,ticks:{[x.daily]:on?0:Date.now()}})}
  if(x.rm)put('days',S.date+'_'+x.who,{entries:{[x.rm]:{gone:true}}});
@@ -341,11 +353,11 @@ async function call(fn,args){const stop=new AbortController(),t=setTimeout(()=>s
  try{const r=await(await fetch(window.API,{method:'POST',body:JSON.stringify({fn,args}),signal:stop.signal})).json();if(r.ok)return r.v;if(r.e==='signin')signOut('Please sign in again.');throw{code:r.e}}finally{clearTimeout(t)}}
 function apply(){for(const c in C){const o={};for(const i in raw[c]||{})o[i]={...raw[c][i],id:i};C[c]=o;ready[c]=true}draw()}
 async function sync(){if(!tok||busy)return;const s=stamp,k=tok;try{const r=await call('sync',[tok]);if(k!==tok||busy||s!==stamp)return;
-  const first=!ready.tasks;raw=r.data;moved=new Set(r.moved);OWN=r.owner;me=r.me;isOwner=me==='owner';late=false;if(first&&!isOwner&&!raw.staff[me]?.head)S.who='';apply()}
+  const first=!ready.tasks;raw=r.data;team=r.team||null;syncAt=Date.now();moved=new Set(r.moved);OWN=r.owner;me=r.me;isOwner=me==='owner';late=false;if(first&&!isOwner&&!raw.staff[me]?.head)S.who='';apply()}
  catch(e){if(tok&&!ready.tasks){late=true;draw()}}}
 async function write(fn,c,id,patch){busy++;stamp++;try{const r=await call(fn,fn==='del'?[tok,c,id]:[tok,c,id,patch]);raw[c]=raw[c]||{};if(fn==='del')delete raw[c][id];else raw[c][id]=r}finally{busy--;stamp++;if(!busy&&tok)setTimeout(()=>{if(!busy&&tok)apply()},0)}}
 db={doc:p=>{const[c,id]=p.split('/');return{update:d=>write('save',c,id,d),delete:()=>write('del',c,id),get:async()=>({exists:!!raw[c]?.[id],data:()=>raw[c][id]})}}};
-function signOut(msg){tok=null;mem('accounts-token',null);me='';isOwner=false;raw={};for(const c in C)C[c]={};ready={};if(dlg.open)dlg.close();$('#main').innerHTML='';S.tab='today';draw();if(msg)$('#l-msg').textContent=msg}
+function signOut(msg){tok=null;mem('accounts-token',null);me='';isOwner=false;raw={};team=null;for(const c in C)C[c]={};ready={};if(dlg.open)dlg.close();$('#main').innerHTML='';S.tab='today';draw();if(msg)$('#l-msg').textContent=msg}
 $('#out').addEventListener('click',()=>signOut());
 $('#main').addEventListener('submit',async e=>{if(e.target.id!=='lf')return;e.stopImmediatePropagation();e.preventDefault();const b=e.target.querySelector('button'),m=$('#l-msg');b.disabled=true;b.textContent='Signing in…';m.textContent='';
  try{const r=await call('login',[$('#l-name').value,$('#l-pin').value]);tok=r.token;mem('accounts-token',tok);me=r.me;isOwner=me==='owner';late=false;draw();scrollTo(0,0);await sync()}
