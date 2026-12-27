@@ -1,10 +1,10 @@
 {
- "id": "./",
+ "id": "/accounts-desk/",
  "name": "Accounts desk",
  "short_name": "Accounts",
  "description": "Daily work, pending works and returns.",
- "start_url": "./",
- "scope": "./",
+ "start_url": "/accounts-desk/",
+ "scope": "/accounts-desk/",
  "display": "standalone",
  "background_color": "#b8f5d0",
  "theme_color": "#b8f5d0",
