@@ -94,7 +94,7 @@ const nice=s=>{const d=D(s);return WD[d.getDay()]+' '+d.getDate()+' '+MN[d.getMo
 const mName=m=>MN[+m.slice(5)-1]+' '+m.slice(0,4),addM=(m,n)=>{const d=new Date(+m.slice(0,4),+m.slice(5)-1+n,1);return iso(d).slice(0,7)};
 const clk=t=>new Date(t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const salM=()=>+today().slice(8)>15?today().slice(0,7):addM(today().slice(0,7),-1);
-const AREAS=['GST','Income tax','TDS','Salary, PF and ESI','Bank','Brands and parties','Books and Tally','MIS','Notices','Insurance and other','Other work'];
+const AREAS=['GST','Income tax','TDS','Salary, PF and ESI','Bank','Brands and parties','Books and Tally','MIS','Notices','Insurance and other','Software work','Other work'];
 const ST={todo:'Not started',doing:'In progress',waiting:'Waiting for papers',done:'Done',na:'Not needed this time'};
 const FQ={daily:'Every day',weekly:'Every week',monthly:'Every month',quarterly:'Four times a year',yearly:'Every year'};
 const opts=(o,v)=>Object.entries(o).map(([k,t])=>`<option value="${esc(k)}"${k===String(v??'')?' selected':''}>${esc(t)}</option>`).join('');
