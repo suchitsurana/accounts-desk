@@ -1,8 +1,10 @@
 /* Opens the app screen even on a weak connection. Accounts data is never stored here. */
-const C='accounts-v29',F=['./','manifest.json','icon-192.png','icon-512.png','icon-180.png'];
+const C='accounts-v30',F=['./','manifest.json','icon-192.png','icon-512.png','icon-180.png'];
 addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('accounts-')&&x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
-addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
+/* photos and files shared to the app wait here only until the app opens, then they are removed */
+const share=async q=>{try{const f=await q.formData(),l=f.getAll('files').filter(x=>x&&x.size);await caches.delete('share-in');const c=await caches.open('share-in');for(const[i,x]of l.entries())await c.put('./share-'+i,new Response(x,{headers:{'content-type':x.type||'application/octet-stream','x-name':encodeURIComponent(x.name||'file')}}));const g=k=>String(f.get(k)||'').slice(0,4000);await c.put('./share-info',new Response(JSON.stringify({n:l.length,at:Date.now(),title:g('title'),text:g('text'),url:g('url')})))}catch{}return Response.redirect('./?shared=1',303)};
+addEventListener('fetch',e=>{if(e.request.method==='POST'&&new URL(e.request.url).origin===location.origin&&/\/share$/.test(new URL(e.request.url).pathname)){e.respondWith(share(e.request));return}if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
 e.respondWith(fetch(e.request,{cache:'no-cache'}).then(r=>{if(r.ok){const c=r.clone();e.waitUntil(caches.open(C).then(x=>x.put(e.request,c)))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true})))});
 /* Alerts: the push itself is empty; the wording is fetched for this phone only. */
 const A='https://script.google.com/macros/s/AKfycbwUyM6x2DtAk-2a-m4nhERCveKKL0DQMm-AZfMXkKR8OWrB6Ru1mJOvSECiaHv2ti7BVw/exec';

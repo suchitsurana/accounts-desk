@@ -2,7 +2,7 @@
  "id": "/accounts-desk/",
  "name": "Accounts desk",
  "short_name": "Accounts",
- "description": "Daily work, pending works and returns.",
+ "description": "Works, party payments and team chat for accounts.",
  "start_url": "/accounts-desk/",
  "scope": "/accounts-desk/",
  "display": "standalone",
@@ -32,6 +32,47 @@
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
+  }
+ ],
+ "share_target": {
+  "action": "/accounts-desk/share",
+  "method": "POST",
+  "enctype": "multipart/form-data",
+  "params": {
+   "title": "title",
+   "text": "text",
+   "url": "url",
+   "files": [
+    {
+     "name": "files",
+     "accept": [
+      "image/*",
+      "audio/*",
+      "video/*",
+      "text/*",
+      "application/*",
+      ".pdf",
+      ".xls",
+      ".xlsx",
+      ".csv",
+      ".doc",
+      ".docx",
+      ".zip"
+     ]
+    }
+   ]
+  }
+ },
+ "shortcuts": [
+  {
+   "name": "Chat",
+   "url": "/accounts-desk/?chat=1",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
   }
  ]
 }
